@@ -176,7 +176,6 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR a, int n) {
     abHouse.x = mapWidth - 400;
     abHouse.y = mapHeight - 400;
 
-    //загрузка ресурсов
     texMgr.Load("hero", L"textures/hero_sheet.bmp");
     texMgr.Load("fake_hero", L"textures/fake_hero_sheet.bmp");
     texMgr.Load("background", L"textures/background.bmp");
@@ -185,7 +184,7 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR a, int n) {
     texMgr.Load("tree", L"textures/tree.bmp");
     texMgr.Load("house", L"textures/house.bmp");
     texMgr.Load("house_abandoned", L"textures/house_abandoned.bmp"); 
-    //фон
+
     HBITMAP hBg = texMgr.Get("background");
     if (hBg) {
         BITMAP bm; GetObject(hBg, sizeof(bm), &bm);
