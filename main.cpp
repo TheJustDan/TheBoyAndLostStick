@@ -18,7 +18,6 @@ int mapHeight = 2000;
 
 AbandonedHouse abHouse;
 
-//фулскрин экран
 void ToggleFullscreen(HWND hWnd) {
     static WINDOWPLACEMENT wpPrev = { sizeof(wpPrev) };
     DWORD dwStyle = GetWindowLong(hWnd, GWL_STYLE);
@@ -39,10 +38,9 @@ void ToggleFullscreen(HWND hWnd) {
     }
 }
 
-//главный обработчик событий
 LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
-    case WM_ERASEBKGND: return 1; //убираем мерцание
+    case WM_ERASEBKGND: return 1; 
     case WM_KEYDOWN:
         if (wp == VK_F4) ToggleFullscreen(hWnd);
         if ((gameState == 2 || gameState == 3) && wp == VK_RETURN) {
@@ -54,12 +52,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
         HDC hdc = BeginPaint(hWnd, &ps);
         RECT rc; GetClientRect(hWnd, &rc);
 
-        //рисуем сначала на невидимом холсте
         HDC memDC = CreateCompatibleDC(hdc);
         HBITMAP memBM = CreateCompatibleBitmap(hdc, VIRT_W, VIRT_H);
         HBITMAP oldBM = (HBITMAP)SelectObject(memDC, memBM);
 
-        //выведение смерти/победы
         if (gameState == 2 || gameState == 3) {
             HBRUSH blackBr = (HBRUSH)GetStockObject(BLACK_BRUSH);
             RECT fullRect = { 0, 0, VIRT_W, VIRT_H };
@@ -86,7 +82,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
             SelectObject(memDC, hFontSub);
             SetTextColor(memDC, RGB(180, 180, 180));
 
-            //подсказка
             std::wstring subTxt = L"Press Enter to Exit";
             SIZE subSize;
             GetTextExtentPoint32W(memDC, subTxt.c_str(), (int)subTxt.length(), &subSize);
@@ -98,11 +93,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
             DeleteObject(hFontMain);
             DeleteObject(hFontSub);
         } else {
-            //камера и частицы снега
             mainCam.Follow(hero.x, hero.y, hero.width, hero.height, VIRT_W, VIRT_H, mapWidth, mapHeight);
             snowMng.Update((int)mainCam.x, (int)mainCam.y, VIRT_W, VIRT_H);
 
-            //фон игры
             HBITMAP hBg = texMgr.Get("background");
             if (hBg) {
                 HDC bgDC = CreateCompatibleDC(memDC);
@@ -114,12 +107,10 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
             int pX = (int)(hero.x - mainCam.x + hero.width / 2);
             int pY = (int)(hero.y - mainCam.y + hero.height / 2);
 
-            //отрисовка объектов
             DrawZOrderedWorld(memDC);
             snowMng.Draw(memDC);
             vignette.Draw(memDC, pX, pY);
 
-            //вывод текущей задачи
             HFONT hFont = CreateFontW(14, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
                                       OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY,
                                       DEFAULT_PITCH, L"Arial");
@@ -130,7 +121,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
             std::wstring txt = (gameState == 0) ? L"Task: Find the Stick." : L"Task: Come back home.";
             TextOutW(memDC, 10, 10, txt.c_str(), (int)txt.length());
 
-            //показ взаимодействия
             if (gameState == 0) {
                 float d = (float)sqrt(pow(hero.x - stick.x, 2) + pow(hero.y - stick.y, 2));
                 if (d < 25.0f) {
@@ -148,7 +138,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
             DeleteObject(hFont);
         }
 
-        //масштабирование карты под окно
         SetStretchBltMode(hdc, COLORONCOLOR);
         if (isFullscreen) {
             float scale = (std::min)((float)rc.right / VIRT_W, (float)rc.bottom / VIRT_H);
@@ -163,7 +152,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
             StretchBlt(hdc, 0, 0, rc.right, rc.bottom, memDC, 0, 0, VIRT_W, VIRT_H, SRCCOPY);
         }
 
-        //очистка памяти
         SelectObject(memDC, oldBM);
         DeleteObject(memBM);
         DeleteDC(memDC);
@@ -174,7 +162,6 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(hWnd, msg, wp, lp);
 }
 
-//название окна(игры)
 int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR a, int n) {
     srand(GetTickCount());
     WNDCLASSW wc = {0};
@@ -186,7 +173,6 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR a, int n) {
 
     HWND hWnd = CreateWindowW(L"FinalBase", L"The Boy and the Lost Stick", WS_OVERLAPPEDWINDOW | WS_VISIBLE, 100, 100, 816, 639, 0, 0, hI, 0);
 
-    //координаты заброшенного дом
     abHouse.x = mapWidth - 400;
     abHouse.y = mapHeight - 400;
 
@@ -198,8 +184,7 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR a, int n) {
     texMgr.LoadSnowTexture("snow", L"textures/snow.bmp", RGB(255, 255, 255));
     texMgr.Load("tree", L"textures/tree.bmp");
     texMgr.Load("house", L"textures/house.bmp");
-    texMgr.Load("house_abandoned", L"textures/house_abandoned.bmp"); // Загружаем текстуру нового дома!
-
+    texMgr.Load("house_abandoned", L"textures/house_abandoned.bmp"); 
     //фон
     HBITMAP hBg = texMgr.Get("background");
     if (hBg) {
@@ -209,7 +194,6 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR a, int n) {
         abHouse.y = mapHeight - 400;
     }
 
-    //сущность
     HBITMAP hStalker = texMgr.Get("fake_hero");
     if (hStalker) {
         BITMAP bm; GetObject(hStalker, sizeof(bm), &bm);
@@ -306,7 +290,6 @@ int WINAPI WinMain(HINSTANCE hI, HINSTANCE hP, LPSTR a, int n) {
                     }
                 }
 
-                //взаимодействие на Е
                 if (GetAsyncKeyState(0x45) & 0x8001) {
                     if (gameState == 0) {
                         float dx = hero.x - stick.x, dy = hero.y - stick.y;
