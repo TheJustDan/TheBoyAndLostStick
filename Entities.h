@@ -9,7 +9,6 @@
 struct AbandonedHouse;
 extern AbandonedHouse abHouse;
 
-//игрок
 struct Player {
     int x = 100, y = 100;
     int width = 0, height = 0;
@@ -34,7 +33,6 @@ struct Player {
     }
 };
 
-//палка
 struct Stick {
     int x, y;
     int size = 0;
@@ -55,7 +53,6 @@ struct Stick {
     }
 };
 
-//дерево
 struct Tree {
     int x, y;
     int w = 0, h = 0;
@@ -91,7 +88,6 @@ struct Tree {
     }
 };
 
-//снег
 struct Snowflake {
     float x, y;
     float vSpeed, hSpeed;
@@ -100,7 +96,6 @@ struct Snowflake {
     void Update() { x += hSpeed; y += vSpeed; }
 };
 
-//спавн снега
 class SnowManager {
     std::vector<Snowflake> flakes;
     const int MAX_SNOW = 200;
@@ -137,7 +132,6 @@ public:
     }
 };
 
-//дом
 struct House {
     int x = 43;
     int y = 3;
@@ -215,7 +209,6 @@ struct AbandonedHouse {
     }
 };
 
-//виньетка
 struct VignetteManager {
     HBITMAP hVignette = NULL;
     unsigned char* pBits = NULL;
@@ -274,7 +267,6 @@ struct VignetteManager {
     }
 };
 
-//враг(существо)
 struct Enemy {
     float x = 0, y = 0;
     int dir = 0, frame = 0;
@@ -339,7 +331,6 @@ struct RenderItem {
     void* objPtr;
 };
 
-//отрисовка объектов
 inline void DrawZOrderedWorld(HDC hdc) {
     std::vector<RenderItem> scene;
 
@@ -369,7 +360,6 @@ inline void DrawZOrderedWorld(HDC hdc) {
     }
 }
 
-//коллизия
 bool IsMapSolid(float nx, float ny) {
     if (playerHome.IsSolid(nx, ny)) return true;
     if (abHouse.IsSolid(nx, ny)) return true;
